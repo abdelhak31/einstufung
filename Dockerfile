@@ -1,7 +1,9 @@
 FROM node:20-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install --production
+RUN mkdir -p /app/data
+COPY package.json package-lock.json ./
+RUN npm ci --production
 COPY . .
+VOLUME ["/app/data"]
 EXPOSE 3000
 CMD ["node", "server.js"]

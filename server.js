@@ -9,13 +9,20 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+const SMTP_HOST = process.env.SMTP_HOST || 'mail.sprachconnect.com';
+const SMTP_PORT = parseInt(process.env.SMTP_PORT || '465', 10);
+const SMTP_USER = process.env.SMTP_USER || 'contact@sprachconnect.com';
+const SMTP_PASS = process.env.SMTP_PASS || 'QCaXYrzdV6arqNq';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'contact@sprachconnect.com';
+const BCC_EMAIL = process.env.BCC_EMAIL || 'contact@sprachconnect.com';
+
 const transporter = nodemailer.createTransport({
-  host: 'mail.sprachconnect.com',
-  port: 465,
+  host: SMTP_HOST,
+  port: SMTP_PORT,
   secure: true,
   auth: {
-    user: 'contact@sprachconnect.com',
-    pass: 'QCaXYrzdV6arqNq'
+    user: SMTP_USER,
+    pass: SMTP_PASS
   }
 });
 
@@ -87,9 +94,9 @@ function buildEmailHtml(r) {
 
 async function sendResultEmail(r) {
   const info = await transporter.sendMail({
-    from: '"Connect German Center" <contact@sprachconnect.com>',
+    from: `"Connect German Center" <${FROM_EMAIL}>`,
     to: r.email,
-    bcc: 'contact@sprachconnect.com',
+    bcc: BCC_EMAIL,
     subject: `Einstufungsergebnis — ${r.first_name} ${r.last_name} (${r.code})`,
     text: buildEmailBody(r),
     html: buildEmailHtml(r)
