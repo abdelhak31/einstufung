@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Connect German Center – Einstufungstest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SCREEN 1: INTRO -->
+<div class="screen active" id="s-intro">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot"></div>
+      <div><div class="topbar-title">Connect German Center</div><div class="topbar-sub">Einstufungstest</div></div>
+    </div>
+    <span class="topbar-right" onclick="goTo('s-lookup')">Lehrkräfte ↗</span>
+  </div>
+  <div class="scroll">
+    <div class="intro-hero">
+      <div class="intro-icon">CG</div>
+      <h1>Einstufungs&shy;test</h1>
+      <p>Dieser Test hilft uns, Sie in den richtigen Kurs einzustufen. Beantworten Sie alle Fragen ehrlich.</p>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="ic-val">40</div><div class="ic-lbl">Aufgaben</div></div>
+      <div class="info-card"><div class="ic-val">~15 Min.</div><div class="ic-lbl">Dauer</div></div>
+      <div class="info-card"><div class="ic-val">A1 → C1</div><div class="ic-lbl">Schwierigkeit</div></div>
+      <div class="info-card"><div class="ic-val">+ Gespräch</div><div class="ic-lbl">mit Lehrkraft</div></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Vorname *</label><input type="text" id="f-first" placeholder="z.B. Amina" autocomplete="given-name"></div>
+      <div class="field"><label>Nachname *</label><input type="text" id="f-last" placeholder="z.B. Benali" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label>E-Mail-Adresse *</label><input type="email" id="f-email" placeholder="ihre@email.com" autocomplete="email"></div>
+    <div class="field"><label>Telefonnummer</label><input type="tel" id="f-phone" placeholder="+213 …" autocomplete="tel"></div>
+    <div class="field">
+      <label>Vorherige Deutschkenntnisse</label>
+      <select id="f-prior">
+        <option value="">— Bitte wählen —</option>
+        <option value="Keine">Keine</option>
+        <option value="Schule">Schule / Gymnasium</option>
+        <option value="Selbststudium">Selbststudium</option>
+        <option value="Sprachschule">Sprachschule</option>
+        <option value="Teilweise Muttersprache">Teilweise Muttersprache</option>
+      </select>
+    </div>
+    <div class="field" id="field-error" style="display:none">
+      <div class="form-error" id="form-error-msg"></div>
+    </div>
+    <div style="height:80px"></div>
+  </div>
+  <div class="sticky-btn"><button class="btn btn-ink" onclick="startTest()">Test beginnen →</button></div>
+</div>
+
+<!-- SCREEN 2: QUIZ -->
+<div class="screen" id="s-quiz">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot"></div>
+      <div><div class="topbar-title">Einstufungstest</div><div class="topbar-sub" id="q-student-name"></div></div>
+    </div>
+    <span class="topbar-right" id="q-counter">1 / 40</span>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="pbar"></div></div>
+  <div class="scroll">
+    <div class="q-num" id="q-num">Aufgabe 1 von 40</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div style="height:80px"></div>
+  </div>
+  <div class="sticky-btn"><button class="btn btn-ink" id="btn-next" onclick="nextQ()" style="display:none">Weiter →</button></div>
+</div>
+
+<!-- SCREEN 3: DONE -->
+<div class="screen" id="s-done">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot"></div>
+      <div><div class="topbar-title">Connect German Center</div></div>
+    </div>
+  </div>
+  <div class="done-wrap">
+    <div class="done-icon">✓</div>
+    <div class="done-title">Test abgeschlossen</div>
+    <div class="done-sub" id="done-msg"></div>
+    <div class="done-code-box" id="done-code-box">
+      <div class="done-code-label">Ihr Ergebnis-Code</div>
+      <div class="done-code" id="done-code">—</div>
+      <div class="done-code-hint">Bitte zeigen Sie diesen Code Ihrer Lehrkraft</div>
+    </div>
+    <button class="btn btn-outline" style="max-width:300px;margin-top:20px" onclick="goTo('s-intro');resetIntro()">Neuen Test starten</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: TEACHER LOOKUP -->
+<div class="screen" id="s-lookup">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot"></div>
+      <div><div class="topbar-title">Lehrkräfte-Bereich</div></div>
+    </div>
+    <span class="topbar-right" onclick="goTo('s-intro')">← Zurück</span>
+  </div>
+  <div class="login-wrap">
+    <h2>Code eingeben</h2>
+    <p>Geben Sie den Code des Kandidaten ein</p>
+    <div class="field" style="width:100%;max-width:320px">
+      <label>Ergebnis-Code</label>
+      <input type="text" id="lookup-code" placeholder="z.B. CGC-A7X9" onkeydown="if(event.key==='Enter')lookupCode()" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-family:var(--mono);font-size:18px">
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn btn-ink" style="max-width:320px" onclick="lookupCode()">Ergebnis abrufen</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-outline" style="max-width:320px" onclick="goTo('s-intro')">Abbrechen</button>
+    <div id="lookup-error" style="color:#c0392b;font-family:var(--mono);font-size:11px;margin-top:12px;display:none"></div>
+  </div>
+</div>
+
+<!-- SCREEN 5: TEACHER EVALUATION -->
+<div class="screen" id="s-eval">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-dot"></div>
+      <div><div class="topbar-title">Gesprächsbewertung</div><div class="topbar-sub" id="eval-code-display"></div></div>
+    </div>
+    <span class="topbar-right" onclick="goTo('s-lookup')">← Anderer Code</span>
+  </div>
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="section-lbl">Kandidat</div>
+    <div class="eval-card" id="eval-student-card"></div>
+
+    <div class="section-lbl">Schriftliches Ergebnis</div>
+    <div class="eval-card" id="eval-score-card"></div>
+
+    <div class="section-lbl">Mündliche Prüfung — Gesprächsbeurteilung</div>
+    <div class="eval-card">
+      <div class="field"><label>Bewertung Gespräch</label><input type="text" id="ev-speaking" placeholder="z.B. gut, B2, fließend mit leichten Fehlern…"></div>
+      <div class="field"><label>Endniveau</label><input type="text" id="ev-final" placeholder="z.B. B1"></div>
+      <div class="field"><label>Notizen der Lehrkraft</label><textarea id="ev-notes" rows="3" placeholder="Notizen zum Gespräch…"></textarea></div>
+    </div>
+
+    <div class="eval-actions">
+      <button class="btn btn-ink" id="btn-save" onclick="saveEvaluation()">Speichern</button>
+      <button class="btn btn-ink" id="btn-send" onclick="sendEmail()" style="display:none;background:#c0392b">Abschicken & E-Mail senden</button>
+    </div>
+    <div id="eval-status" style="text-align:center;margin-top:12px;font-family:var(--mono);font-size:11px"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
